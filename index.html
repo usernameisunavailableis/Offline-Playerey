@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Media Player</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #222;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  h1 { margin-bottom: 20px; }
+  #dropzone {
+    border: 3px dashed #555;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 600px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 20px;
+    transition: 0.3s;
+  }
+  #dropzone.hover {
+    border-color: #888;
+  }
+  audio, video {
+    width: 90%;
+    max-width: 600px;
+    margin: 10px 0;
+    border-radius: 5px;
+    background: #000;
+    border: 2px solid #555;
+  }
+  ul { list-style: none; padding: 0; width: 90%; max-width: 600px; }
+  li { padding: 8px; margin: 5px 0; background: #333; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+  li:hover { background: #555; }
+</style>
+</head>
+<body>
+
+<h1>Offline Media Player</h1>
+
+<div id="dropzone">Drag & Drop MP3/WAV/AIFF/MP4 files here or click to select</div>
+<input type="file" id="fileInput" multiple style="display:none;" accept=".mp3,.wav,.aiff,.mp4">
+
+<audio id="audioPlayer" controls></audio>
+<video id="videoPlayer" controls></video>
+
+<h2>Playlist</h2>
+<ul id="playlist"></ul>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const audioPlayer = document.getElementById('audioPlayer');
+const videoPlayer = document.getElementById('videoPlayer');
+const playlistEl = document.getElementById('playlist');
+
+let playlist = [];
+
+// Handle drag & drop
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('hover'); });
+dropzone.addEventListener('dragleave', e => { dropzone.classList.remove('hover'); });
+dropzone.addEventListener('drop', e => {
+  e.preventDefault(); dropzone.classList.remove('hover');
+  handleFiles(e.dataTransfer.files);
+});
+dropzone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+function handleFiles(files) {
+  for (const file of files) {
+    const url = URL.createObjectURL(file);
+    playlist.push({name: file.name, url: url, type: file.type});
+  }
+  renderPlaylist();
+}
+
+function renderPlaylist() {
+  playlistEl.innerHTML = '';
+  playlist.forEach((item, index) => {
+    const li = document.createElement('li');
+    li.textContent = item.name;
+    li.addEventListener('click', () => playItem(index));
+    playlistEl.appendChild(li);
+  });
+}
+
+function playItem(index) {
+  const item = playlist[index];
+  if (item.type.startsWith('audio/')) {
+    videoPlayer.pause();
+    videoPlayer.style.display = 'none';
+    audioPlayer.style.display = 'block';
+    audioPlayer.src = item.url;
+    audioPlayer.play();
+  } else if (item.type.startsWith('video/')) {
+    audioPlayer.pause();
+    audioPlayer.style.display = 'none';
+    videoPlayer.style.display = 'block';
+    videoPlayer.src = item.url;
+    videoPlayer.play();
+  }
+}
+</script>
+
+</body>
+</html>
